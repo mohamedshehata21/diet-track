@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متابعة خطة الدايت</title>
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="خطة الدايت" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121923;
+      --panel-2: #182231;
+      --line: #243244;
+      --text: #eef4ff;
+      --muted: #9fb0c6;
+      --gold: #d8b563;
+      --green: #34c759;
+      --red: #ff5e57;
+      --orange: #ff9f0a;
+      --blue: #4aa8ff;
+      --fish: #34c759;
+      --beef: #ff6b6b;
+      --shadow: 0 12px 30px rgba(0,0,0,0.28);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Cairo", "Tajawal", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(216,181,99,0.1), transparent 30%),
+        radial-gradient(circle at top left, rgba(52,199,89,0.08), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(24,34,49,0.95), rgba(18,25,35,0.95));
+      border: 1px solid rgba(216,181,99,0.18);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.4rem, 2.2vw, 2.2rem);
+      color: var(--gold);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 0.98rem;
+    }
+
+    .status-badge {
+      background: rgba(52,199,89,0.12);
+      color: var(--green);
+      border: 1px solid rgba(52,199,89,0.22);
+      border-radius: 999px;
+      padding: 10px 14px;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: rgba(18,25,35,0.9);
+      color: var(--muted);
+      padding: 14px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 0.96rem;
+      transition: 0.2s ease;
+      font-weight: 700;
+    }
+
+    .tab-btn:hover,
+    .tab-btn.active {
+      color: var(--text);
+      border-color: rgba(216,181,99,0.45);
+      background: linear-gradient(180deg, rgba(216,181,99,0.18), rgba(24,34,49,1));
+      transform: translateY(-1px);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fade 0.2s ease;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(18,25,35,0.98), rgba(15,21,30,0.98));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2,
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: 1.08rem;
+      color: var(--gold);
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .metric strong {
+      font-size: 1.25rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      margin-inline-end: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill.gold { background: rgba(216,181,99,0.12); color: var(--gold); border-color: rgba(216,181,99,0.22); }
+    .pill.green { background: rgba(52,199,89,0.12); color: var(--green); border-color: rgba(52,199,89,0.22); }
+    .pill.red { background: rgba(255,94,87,0.12); color: var(--red); border-color: rgba(255,94,87,0.22); }
+    .pill.orange { background: rgba(255,159,10,0.12); color: var(--orange); border-color: rgba(255,159,10,0.22); }
+    .pill.blue { background: rgba(74,168,255,0.12); color: var(--blue); border-color: rgba(74,168,255,0.22); }
+
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-bar {
+      height: 14px;
+      background: #0d141d;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: #0d141d;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      outline: none;
+      font-size: 0.97rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .meal-days {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .day-card {
+      background: linear-gradient(180deg, rgba(18,25,35,0.95), rgba(13,20,29,0.98));
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .day-head h3 {
+      margin: 0;
+      color: var(--text);
+      font-size: 1.15rem;
+    }
+
+    .tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .tag.workout { background: rgba(74,168,255,0.14); color: var(--blue); border-color: rgba(74,168,255,0.28); }
+    .tag.rest { background: rgba(255,94,87,0.12); color: #ff9b95; border-color: rgba(255,94,87,0.22); }
+
+    .meal-box {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .meal-box .time {
+      color: var(--gold);
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+
+    .meal-box h4 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .meal-box p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 0.9rem;
+    }
+
+    .meal-type {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .meal-type.chicken { background: rgba(74,168,255,0.85); }
+    .meal-type.beef { background: rgba(255,94,87,0.85); }
+    .meal-type.fish { background: rgba(52,199,89,0.85); }
+    .meal-type.snack { background: rgba(255,159,10,0.9); }
+    .meal-type.soup { background: rgba(216,181,99,0.85); color: #121923; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.01);
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(36,50,68,0.8);
+      text-align: right;
+      vertical-align: top;
+      font-size: 0.93rem;
+    }
+
+    th {
+      background: rgba(216,181,99,0.08);
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .status {
+      font-weight: 800;
+      border-radius: 999px;
+      display: inline-block;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .status.ok { background: rgba(52,199,89,0.12); color: var(--green); }
+    .status.ahead { background: rgba(216,181,99,0.16); color: var(--gold); }
+    .status.late { background: rgba(255,94,87,0.12); color: var(--red); }
+    .status.empty { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 12px;
+      align-items: start;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .timeline-item .time {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .rules {
+      margin: 0;
+      padding-inline-start: 18px;
+      color: var(--muted);
+      line-height: 2;
+    }
+
+    .small-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.8;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 1024px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .meal-days { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: 1fr; }
+      .timeline-item { grid-template-columns: 1fr; }
+      th, td { font-size: 0.88rem; }
+      .app { padding: 14px; }
+      .hero { padding: 18px; }
+      .card, .day-card { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="hero">
+        <h1>تطبيق متابعة خطة الدايت والالتزام اليومي</h1>
+        <p>
+          الهدف: النزول من <strong>121 كجم</strong> إلى <strong>100 كجم</strong> خلال <strong>21 أسبوع</strong> مع
+          متابعة الأكل، الماء، التحضير المسبق، الوزن، المكملات، وروتين اليوم بالكامل.
+        </p>
+      </div>
+      <div class="status-badge" id="saveStatus">✓ يتم حفظ كل البيانات تلقائيًا</div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <section id="dashboard" class="tab-panel active"></section>
+    <section id="weekly-plan" class="tab-panel"></section>
+    <section id="meal-prep" class="tab-panel"></section>
+    <section id="progress" class="tab-panel"></section>
+    <section id="routine" class="tab-panel"></section>
+
+    <div class="footer-note">جميع البيانات محفوظة محليًا على جهازك باستخدام localStorage.</div>
+  </div>
+
+  <script>
+    const tabs = [
+      { id: 'dashboard', label: 'الداشبورد الرئيسي' },
+      { id: 'weekly-plan', label: 'خطة الأكل الأسبوعية' },
+      { id: 'meal-prep', label: 'Meal Prep Tracker' },
+      { id: 'progress', label: 'Progress Tracker' },
+      { id: 'routine', label: 'المكملات والروتين' }
+    ];
+
+    const todayKey = new Date().toISOString().split('T')[0];
+    const STORAGE_KEY = 'arabicDietTracker_v1';
+
+    const defaultChecklist = {
+      breakfast: false,
+      snack: false,
+      lunch: false,
+      dinner: false,
+      workout: false,
+      water: false
+    };
+
+    const supplementsConfig = [
+      { key: 'zinc', name: 'زنك', dose: '15–30 mg', time: 'بعد العشاء' },
+      { key: 'magnesium', name: 'مغنيسيوم', dose: '300–400 mg', time: 'قبل النوم' },
+      { key: 'vitaminD', name: 'فيتامين D3', dose: '2000 IU', time: 'مع وجبة دهنية' },
+      { key: 'omega3', name: 'أوميغا 3', dose: '1000–2000 mg', time: 'مع الغداء' },
+      { key: 'ashwagandha', name: 'أشواغاندا', dose: '300–600 mg', time: 'مساءً أو بعد التمرين' }
+    ];
+
+    const weeklyPlan = [
+      {
+        day: 'السبت',
+        type: 'تمرين',
+        breakfast: { time: '12:00 م', name: 'فطار ثابت', items: 'بطاطا حلوة 200جم + بيض 2 + موزة', calories: 490, protein: 22, kind: 'snack' },
+        snack: { time: '3:30 م', name: 'سناك ثابت', items: 'جبن قريش 200جم + خيار + طماطم', calories: 210, protein: 26, kind: 'snack' },
+        lunch: { time: '5:30 م', name: 'شاورما فراخ', items: 'فراخ 220جم + بصل + فلفل + زبادي + بهارات + 120جم أرز', calories: 610, protein: 55, kind: 'chicken' },
+        dinner: { time: '7:30 م', name: 'شوربة خضار', items: '1 كوب في Soup’s Cubes', calories: 110, protein: 5, kind: 'soup' }
+      },
+      {
+        day: 'الأحد',
+        type: 'راحة',
+        breakfast: { time: '12:00 م', name: 'فطار ثابت', items: 'بطاطا حلوة 200جم + بيض 2 + موزة', calories: 490, protein: 22, kind: 'snack' },
+        snack: { time: '3:30 م', name: 'سناك ثابت', items: 'جبن قريش 200جم + خيار + طماطم', calories: 210, protein: 26, kind: 'snack' },
+        lunch: { time: '5:30 م', name: 'هاشد لحمة بصلصة طماطم', items: 'لحمة مفرومة 200جم + صلصة + بصل + ثوم + 100جم أرز', calories: 640, protein: 48, kind: 'beef' },
+        dinner: { time: '7:30 م', name: 'شوربة جزر', items: '1 كوب في Soup’s Cubes', calories: 95, protein: 3, kind: 'soup' }
+      },
+      {
+        day: 'الاثنين',
+        type: 'تمرين',
+        breakfast: { time: '12:00 م', name: 'فطار ثابت', items: 'بطاطا حلوة 200جم + بيض 2 + موزة', calories: 490, protein: 22, kind: 'snack' },
+        snack: { time: '3:30 م', name: 'سناك ثابت', items: 'جبن قريش 200جم + خيار + طماطم', calories: 210, protein: 26, kind: 'snack' },
+        lunch: { time: '5:30 م', name: 'فراخ بالمشروم', items: 'صدور فراخ 220جم + مشروم + بصل + ثوم + 120جم أرز', calories: 590, protein: 58, kind: 'chicken' },
+        dinner: { time: '7:30 م', name: 'شوربة كوسة', items: '1 كوب في Soup’s Cubes', calories: 90, protein: 4, kind: 'soup' }
+      },
+      {
+        day: 'الثلاثاء',
+        type: 'راحة',
+        breakfast: { time: '12:00 م', name: 'فطار ثابت', items: 'بطاطا حلوة 200جم + بيض 2 + موزة', calories: 490, protein: 22, kind: 'snack' },
+        snack: { time: '3:30 م', name: 'سناك ثابت', items: 'جبن قريش 200جم + خيار + طماطم', calories: 210, protein: 26, kind: 'snack' },
+        lunch: { time: '5:30 م', name: 'كفتة بالصلصة', items: 'كفتة لحم 220جم + صلصة طماطم + خضار + 100جم أرز', calories: 620, protein: 43, kind: 'beef' },
+        dinner: { time: '7:30 م', name: 'شوربة خضار', items: '1 كوب في Soup’s Cubes', calories: 110, protein: 5, kind: 'soup' }
+      },
+      {
+        day: 'الأربعاء',
+        type: 'تمرين',
+        breakfast: { time: '12:00 م', name: 'فطار ثابت', items: 'بطاطا حلوة 200جم + بيض 2 + موزة', calories: 490, protein: 22, kind: 'snack' },
+        snack: { time: '3:30 م', name: 'سناك ثابت', items: 'جبن قريش 200جم + خيار + طماطم', calories: 210, protein: 26, kind: 'snack' },
+        lunch: { time: '5:30 م', name: 'سمك مشوي بالخضار', items: 'سمك 230جم + خضار مشوية + بطاطس 150جم', calories: 540, protein: 50, kind: 'fish' },
+        dinner: { time: '7:30 م', name: 'شوربة جزر', items: '1 كوب في Soup’s Cubes', calories: 95, protein: 3, kind: 'soup' }
+      },
+      {
+        day: 'الخميس',
+        type: 'راحة',
+        breakfast: { time: '12:00 م', name: 'فطار ثابت', items: 'بطاطا حلوة 200جم + بيض 2 + موزة', calories: 490, protein: 22, kind: 'snack' },
+        snack: { time: '3:30 م', name: 'سناك ثابت', items: 'جبن قريش 200جم + خيار + طماطم', calories: 210, protein: 26, kind: 'snack' },
+        lunch: { time: '5:30 م', name: 'فراخ بالليمون والثوم', items: 'فراخ 220جم + ليمون + ثوم + أعشاب + 100جم أرز', calories: 570, protein: 56, kind: 'chicken' },
+        dinner: { time: '7:30 م', name: 'شوربة كوسة', items: '1 كوب في Soup’s Cubes', calories: 90, protein: 4, kind: 'soup' }
+      },
+      {
+        day: 'الجمعة',
+        type: 'تمرين',
+        breakfast: { time: '12:00 م', name: 'فطار ثابت', items: 'بطاطا حلوة 200جم + بيض 2 + موزة', calories: 490, protein: 22, kind: 'snack' },
+        snack: { time: '3:30 م', name: 'سناك ثابت', items: 'جبن قريش 200جم + خيار + طماطم', calories: 210, protein: 26, kind: 'snack' },
+        lunch: { time: '5:30 م', name: 'شاورما فراخ', items: 'فراخ 220جم + بصل + فلفل + زبادي + بهارات + 120جم أرز', calories: 610, protein: 55, kind: 'chicken' },
+        dinner: { time: '7:30 م', name: 'شوربة خضار', items: '1 كوب في Soup’s Cubes', calories: 110, protein: 5, kind: 'soup' }
+      }
+    ];
+
+    const mealPrepItems = [
+      {
+        key: 'shawarma',
+        name: 'شاورما فراخ',
+        grams: 'فراخ 1000جم + بصل 300جم + فلفل 250جم + زبادي 100جم + بهارات 20جم',
+        prep: 'تقطيع الفراخ شرائح، تتبيلة 4 ساعات، تجهيز الخضار.',
+        cooking: 'تشويح البصل والفلفل، إضافة الفراخ، ثم التتبيلة حتى تمام النضج.',
+        tray: '2 كوب',
+        calories: '610 kcal',
+        freeze: 'حتى 8 أسابيع – تفكيك بالثلاجة ثم تسخين على نار هادئة أو ميكروويف.'
+      },
+      {
+        key: 'hashedBeef',
+        name: 'هاشد لحمة',
+        grams: 'لحمة مفرومة 1000جم + بصل 300جم + صلصة طماطم 400جم + ثوم 20جم',
+        prep: 'تجهيز اللحمة، فرم البصل والثوم، تحضير الصلصة.',
+        cooking: 'تحمير اللحمة ثم البصل والثوم، إضافة الصلصة والتسوية 20 دقيقة.',
+        tray: '2 كوب',
+        calories: '640 kcal',
+        freeze: 'حتى 8 أسابيع – يسخن بعد الذوبان الكامل أو على بخار خفيف.'
+      },
+      {
+        key: 'kofta',
+        name: 'كفتة بالصلصة',
+        grams: 'لحم مفروم 1000جم + بقدونس 50جم + بصل 150جم + صلصة 400جم',
+        prep: 'خلط الكفتة وتشكيلها أصابع أو كرات، تجهيز الصلصة.',
+        cooking: 'تحمير خفيف للكفتة ثم تكملة التسوية داخل الصلصة 20–25 دقيقة.',
+        tray: '2 كوب',
+        calories: '620 kcal',
+        freeze: 'حتى 6 أسابيع – الأفضل إعادة التسخين داخل الصلصة لمنع الجفاف.'
+      },
+      {
+        key: 'mushroomChicken',
+        name: 'فراخ بالمشروم',
+        grams: 'فراخ 1000جم + مشروم 400جم + بصل 200جم + ثوم 20جم',
+        prep: 'تقطيع الفراخ والمشروم، تتبيل الفراخ بالثوم والفلفل.',
+        cooking: 'تشويح الفراخ أولًا ثم إضافة البصل والمشروم حتى يتركز الصوص.',
+        tray: '2 كوب',
+        calories: '590 kcal',
+        freeze: 'حتى 8 أسابيع – يفضل التسخين في طاسة مع رشة ماء.'
+      },
+      {
+        key: 'fish',
+        name: 'سمك مشوي',
+        grams: 'سمك 1200جم + خضار 500جم + ليمون 80جم + ثوم 20جم',
+        prep: 'تتبيل السمك بالليمون والثوم، تجهيز الخضار شرائح.',
+        cooking: 'شوي السمك والخضار في الفرن أو الجريل حتى تمام النضج.',
+        tray: '2 كوب',
+        calories: '540 kcal',
+        freeze: 'حتى 4 أسابيع – يفضل التسخين في الفرن للحفاظ على القوام.'
+      },
+      {
+        key: 'vegSoup',
+        name: 'شوربة خضار',
+        grams: 'كوسة 300جم + جزر 250جم + بطاطس 200جم + كرفس 80جم + مرق 1 لتر',
+        prep: 'تقطيع الخضار مكعبات صغيرة.',
+        cooking: 'سلق الخضار في المرق ثم هرس جزئي حسب الرغبة.',
+        tray: '1 كوب',
+        calories: '110 kcal',
+        freeze: 'حتى 10 أسابيع – تسخين مباشر على النار أو الميكروويف.'
+      },
+      {
+        key: 'carrotSoup',
+        name: 'شوربة جزر',
+        grams: 'جزر 500جم + بصل 100جم + مرق 800مل + زنجبيل 5جم',
+        prep: 'تقطيع الجزر والبصل.',
+        cooking: 'تشويح بسيط ثم إضافة المرق والخلط حتى يصبح القوام ناعمًا.',
+        tray: '1 كوب',
+        calories: '95 kcal',
+        freeze: 'حتى 10 أسابيع – تترك لتذوب ثم تسخن مع إضافة ماء عند الحاجة.'
+      },
+      {
+        key: 'zucchiniSoup',
+        name: 'شوربة كوسة',
+        grams: 'كوسة 500جم + بصل 100جم + مرق 800مل + ثوم 10جم',
+        prep: 'تقطيع الكوسة والبصل.',
+        cooking: 'سلق الكوسة مع البصل والثوم ثم خلطها حتى تصبح كريمية.',
+        tray: '1 كوب',
+        calories: '90 kcal',
+        freeze: 'حتى 8 أسابيع – تسخين هادئ مع التقليب المستمر.'
+      },
+      {
+        key: 'tomatoSauce',
+        name: 'صلصة طماطم',
+        grams: 'طماطم 1000جم + بصل 150جم + ثوم 20جم + معجون 30جم',
+        prep: 'بشر الطماطم أو خلطها، فرم البصل والثوم.',
+        cooking: 'تشويح البصل والثوم ثم إضافة الطماطم حتى تتسبك.',
+        tray: '½ كوب',
+        calories: '60 kcal',
+        freeze: 'حتى 12 أسبوع – تستخدم مباشرة بعد الذوبان أو تضاف أثناء التسخين.'
+      }
+    ];
+
+    const progressDates = [
+      '2026-04-14','2026-04-21','2026-04-28','2026-05-05','2026-05-12','2026-05-19','2026-05-26',
+      '2026-06-02','2026-06-09','2026-06-16','2026-06-23','2026-06-30','2026-07-07','2026-07-14',
+      '2026-07-21','2026-07-28','2026-08-04','2026-08-11','2026-08-18','2026-08-25','2026-09-01','2026-09-08'
+    ];
+
+    function defaultDayTypeForToday() {
+      const day = new Date().getDay();
+      return [6, 1, 3, 5].includes(day) ? 'workout' : 'rest';
+    }
+
+    const defaultState = {
+      activeTab: 'dashboard',
+      dashboard: {
+        dayTypeByDate: { [todayKey]: defaultDayTypeForToday() },
+        caloriesByDate: { [todayKey]: 0 },
+        waterCupsByDate: { [todayKey]: 0 },
+        checklistByDate: { [todayKey]: { ...defaultChecklist } }
+      },
+      mealPrepDone: {},
+      progressActual: {},
+      supplementsByDate: { [todayKey]: {} }
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!saved) return structuredClone(defaultState);
+        return {
+          ...structuredClone(defaultState),
+          ...saved,
+          dashboard: {
+            ...structuredClone(defaultState.dashboard),
+            ...(saved.dashboard || {})
+          }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const saveStatus = document.getElementById('saveStatus');
+      saveStatus.textContent = '✓ تم الحفظ تلقائيًا';
+      clearTimeout(saveState._t);
+      saveState._t = setTimeout(() => {
+        saveStatus.textContent = '✓ يتم حفظ كل البيانات تلقائيًا';
+      }, 1600);
+    }
+
+    function formatArabicDate(iso) {
+      const d = new Date(iso + 'T12:00:00');
+      return d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function clamp(num, min, max) {
+      return Math.min(max, Math.max(min, num));
+    }
+
+    function getTodayDashboardData() {
+      const dayType = state.dashboard.dayTypeByDate[todayKey] || defaultDayTypeForToday();
+      const calories = Number(state.dashboard.caloriesByDate[todayKey] || 0);
+      const waterCups = Number(state.dashboard.waterCupsByDate[todayKey] || 0);
+      const checklist = state.dashboard.checklistByDate[todayKey] || { ...defaultChecklist };
+      return { dayType, calories, waterCups, checklist };
+    }
+
+    function getTargets(dayType) {
+      return {
+        calories: dayType === 'workout' ? 2000 : 1700,
+        protein: 135,
+        carbs: dayType === 'workout' ? 215 : 155,
+        fat: 65
+      };
+    }
+
+    function renderTabs() {
+      const tabsWrap = document.getElementById('tabs');
+      tabsWrap.innerHTML = tabs.map(tab => `
+        <button class="tab-btn ${state.activeTab === tab.id ? 'active' : ''}" data-tab="${tab.id}">${tab.label}</button>
+      `).join('');
+
+      tabsWrap.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+          document.getElementById(state.activeTab).classList.add('active');
+          renderTabs();
+          saveState();
+        });
+      });
+    }
+
+    function renderDashboard() {
+      const { dayType, calories, waterCups, checklist } = getTodayDashboardData();
+      const targets = getTargets(dayType);
+      const calPercent = clamp((calories / targets.calories) * 100, 0, 100);
+      const waterPercent = clamp((waterCups / 12) * 100, 0, 100);
+
+      document.getElementById('dashboard').innerHTML = `
+        <div class="grid grid-4">
+          <div class="card">
+            <h2>نوع اليوم</h2>
+            <label for="dayType">اختر نوع اليوم</label>
+            <select id="dayType">
+              <option value="workout" ${dayType === 'workout' ? 'selected' : ''}>تمرين – 2000 kcal</option>
+              <option value="rest" ${dayType === 'rest' ? 'selected' : ''}>راحة – 1700 kcal</option>
+            </select>
+            <div class="small-note">التاريخ الحالي: ${formatArabicDate(todayKey)}</div>
+          </div>
+
+          <div class="card">
+            <div class="metric">
+              <div>
+                <h2>السعرات اليومية</h2>
+                <div class="subtle">المدخل اليومي مقابل الهدف</div>
+              </div>
+              <strong>${targets.calories} kcal</strong>
+            </div>
+            <label for="caloriesInput">السعرات المستهلكة اليوم</label>
+            <input id="caloriesInput" type="number" min="0" step="10" value="${calories}" />
+            <div class="progress-wrap">
+              <div class="progress-bar"><div class="progress-fill" style="width:${calPercent}%"></div></div>
+              <div class="small-note">${calories} / ${targets.calories} kcal</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="metric">
+              <div>
+                <h2>الماء</h2>
+                <div class="subtle">الهدف 3 لتر / 12 كوب</div>
+              </div>
+              <strong>${waterCups} كوب</strong>
+            </div>
+            <label for="waterInput">عدد الأكواب اليوم</label>
+            <input id="waterInput" type="number" min="0" max="12" step="1" value="${waterCups}" />
+            <div class="progress-wrap">
+              <div class="progress-bar"><div class="progress-fill" style="width:${waterPercent}%"></div></div>
+              <div class="small-note">${waterCups} / 12 كوب</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>الماكروز المستهدفة</h2>
+            <span class="pill blue">بروتين: ${targets.protein} جم</span>
+            <span class="pill gold">كارب: ${targets.carbs} جم</span>
+            <span class="pill red">دهون: ${targets.fat} جم</span>
+            <div class="small-note">الكارب يتغير تلقائيًا حسب نوع اليوم، بينما البروتين والدهون ثابتين.</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:16px;">
+          <div class="card">
+            <h2>Checklist اليوم</h2>
+            <div class="check-item"><span>الفطار</span><input type="checkbox" data-check="breakfast" ${checklist.breakfast ? 'checked' : ''}></div>
+            <div class="check-item"><span>السناك</span><input type="checkbox" data-check="snack" ${checklist.snack ? 'checked' : ''}></div>
+            <div class="check-item"><span>الغداء</span><input type="checkbox" data-check="lunch" ${checklist.lunch ? 'checked' : ''}></div>
+            <div class="check-item"><span>العشاء</span><input type="checkbox" data-check="dinner" ${checklist.dinner ? 'checked' : ''}></div>
+            <div class="check-item"><span>التمرين</span><input type="checkbox" data-check="workout" ${checklist.workout ? 'checked' : ''}></div>
+            <div class="check-item"><span>الماء</span><input type="checkbox" data-check="water" ${checklist.water ? 'checked' : ''}></div>
+          </div>
+
+          <div class="card">
+            <h2>ملخص سريع</h2>
+            <div class="check-item"><span>هدف اليوم</span><strong>${dayType === 'workout' ? 'يوم تمرين' : 'يوم راحة'}</strong></div>
+            <div class="check-item"><span>السعرات المتبقية</span><strong>${Math.max(targets.calories - calories, 0)} kcal</strong></div>
+            <div class="check-item"><span>الماء المتبقي</span><strong>${Math.max(12 - waterCups, 0)} كوب</strong></div>
+            <div class="check-item"><span>الالتزام اليومي</span><strong>${Object.values(checklist).filter(Boolean).length} / 6</strong></div>
+            <div class="small-note">استخدم هذا القسم كمراجعة سريعة في نهاية اليوم قبل النوم.</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('dayType').addEventListener('change', (e) => {
+        state.dashboard.dayTypeByDate[todayKey] = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('caloriesInput').addEventListener('input', (e) => {
+        state.dashboard.caloriesByDate[todayKey] = Number(e.target.value || 0);
+        saveState();
+        renderDashboard();
+      });
+
+      document.getElementById('waterInput').addEventListener('input', (e) => {
+        state.dashboard.waterCupsByDate[todayKey] = clamp(Number(e.target.value || 0), 0, 12);
+        saveState();
+        renderDashboard();
+      });
+
+      document.querySelectorAll('[data-check]').forEach(box => {
+        box.addEventListener('change', (e) => {
+          if (!state.dashboard.checklistByDate[todayKey]) state.dashboard.checklistByDate[todayKey] = { ...defaultChecklist };
+          state.dashboard.checklistByDate[todayKey][e.target.dataset.check] = e.target.checked;
+          saveState();
+          renderDashboard();
+        });
+      });
+    }
+
+    function renderWeeklyPlan() {
+      document.getElementById('weekly-plan').innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <h2>خطة الأكل الأسبوعية</h2>
+          <div class="subtle">السبت / الاثنين / الأربعاء / الجمعة = تمرين، وباقي الأيام = راحة. الألوان: فراخ أزرق – لحمة أحمر – سمك أخضر – سناك برتقالي.</div>
+        </div>
+        <div class="meal-days">
+          ${weeklyPlan.map(day => `
+            <div class="day-card">
+              <div class="day-head">
+                <h3>${day.day}</h3>
+                <span class="tag ${day.type === 'تمرين' ? 'workout' : 'rest'}">${day.type}</span>
+              </div>
+
+              ${renderMealBox(day.breakfast)}
+              ${renderMealBox(day.snack)}
+              ${renderMealBox(day.lunch)}
+              ${renderMealBox(day.dinner)}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderMealBox(meal) {
+      return `
+        <div class="meal-box">
+          <div class="time">${meal.time}</div>
+          <h4>${meal.name}</h4>
+          <p>${meal.items}</p>
+          <p style="margin-top:8px;"><strong>${meal.calories} kcal</strong> • <strong>${meal.protein} جم بروتين</strong></p>
+          <span class="meal-type ${meal.kind}">
+            ${meal.kind === 'chicken' ? 'فراخ' : meal.kind === 'beef' ? 'لحمة' : meal.kind === 'fish' ? 'سمك' : meal.kind === 'soup' ? 'شوربة' : 'سناك'}
+          </span>
+        </div>
+      `;
+    }
+
+    function renderMealPrep() {
+      document.getElementById('meal-prep').innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <h2>Meal Prep Tracker – Soup’s Cubes</h2>
+          <div class="subtle">استخدم الجدول لتجهيز الأصناف مسبقًا ووضع علامة عند الانتهاء من كل صنف.</div>
+        </div>
+        <div class="card" style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>تم التحضير</th>
+                <th>اسم الصنف</th>
+                <th>المقادير بالجرام</th>
+                <th>التجهيزات قبل الطهي</th>
+                <th>خطوات الطهي</th>
+                <th>الحجم في التراي</th>
+                <th>السعرات للبورشن</th>
+                <th>ملاحظات التجميد</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${mealPrepItems.map(item => `
+                <tr>
+                  <td><input type="checkbox" data-prep="${item.key}" ${state.mealPrepDone[item.key] ? 'checked' : ''}></td>
+                  <td><strong>${item.name}</strong></td>
+                  <td>${item.grams}</td>
+                  <td>${item.prep}</td>
+                  <td>${item.cooking}</td>
+                  <td>${item.tray}</td>
+                  <td>${item.calories}</td>
+                  <td>${item.freeze}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-prep]').forEach(box => {
+        box.addEventListener('change', (e) => {
+          state.mealPrepDone[e.target.dataset.prep] = e.target.checked;
+          saveState();
+        });
+      });
+    }
+
+    function getStatus(actual, target) {
+      if (actual === '' || actual === null || actual === undefined) return { label: '—', cls: 'empty' };
+      const num = Number(actual);
+      if (Number.isNaN(num)) return { label: '—', cls: 'empty' };
+      if (num <= target - 0.4) return { label: 'متقدم 🚀', cls: 'ahead' };
+      if (num <= target + 0.4) return { label: 'في الموعد ✅', cls: 'ok' };
+      return { label: 'متأخر ⚠️', cls: 'late' };
+    }
+
+    function renderProgress() {
+      const rows = progressDates.map((date, index) => {
+        const target = 121 - index;
+        const actual = state.progressActual[date] ?? '';
+        const status = getStatus(actual, target);
+        return { date, target, actual, status };
+      });
+
+      const enteredRows = rows.filter(r => r.actual !== '' && !Number.isNaN(Number(r.actual)));
+      const latestActual = enteredRows.length ? Number(enteredRows[enteredRows.length - 1].actual) : 121;
+      const totalProgress = clamp(((121 - latestActual) / (121 - 100)) * 100, 0, 100);
+      const remaining = Math.max(latestActual - 100, 0).toFixed(1);
+
+      document.getElementById('progress').innerHTML = `
+        <div class="grid grid-3" style="margin-bottom:16px;">
+          <div class="card">
+            <h2>آخر وزن فعلي</h2>
+            <div class="metric"><span class="subtle">بناءً على آخر إدخال</span><strong>${latestActual.toFixed(1)} كجم</strong></div>
+          </div>
+          <div class="card">
+            <h2>المتبقي للوصول للهدف</h2>
+            <div class="metric"><span class="subtle">الهدف النهائي 100 كجم</span><strong>${remaining} كجم</strong></div>
+          </div>
+          <div class="card">
+            <h2>شريط التقدم العام</h2>
+            <div class="progress-wrap">
+              <div class="progress-bar"><div class="progress-fill" style="width:${totalProgress}%"></div></div>
+              <div class="small-note">من 121 كجم إلى 100 كجم</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:auto;">
+          <h2>جدول الثلاثاءات – 21 أسبوع</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>الأسبوع</th>
+                <th>تاريخ المحطة</th>
+                <th>الوزن المستهدف</th>
+                <th>الوزن الفعلي</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((row, index) => `
+                <tr>
+                  <td>${index === 0 ? 'بداية' : index}</td>
+                  <td>${formatArabicDate(row.date)}</td>
+                  <td><strong>${row.target} كجم</strong></td>
+                  <td>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="80"
+                      max="140"
+                      data-weight-date="${row.date}"
+                      value="${row.actual}"
+                      placeholder="ادخل الوزن"
+                    />
+                  </td>
+                  <td><span class="status ${row.status.cls}">${row.status.label}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div class="small-note">المحطات من 14 أبريل 2026 حتى 8 سبتمبر 2026. الحالة تُحسب تلقائيًا من الوزن الفعلي مقارنةً بالمستهدف.</div>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-weight-date]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          state.progressActual[e.target.dataset.weightDate] = e.target.value;
+          saveState();
+          renderProgress();
+        });
+      });
+    }
+
+    function renderRoutine() {
+      const todaySupps = state.supplementsByDate[todayKey] || {};
+
+      document.getElementById('routine').innerHTML = `
+        <div class="grid grid-2" style="margin-bottom:16px;">
+          <div class="card" style="overflow:auto;">
+            <h2>جدول المكملات</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>تم اليوم</th>
+                  <th>المكمل</th>
+                  <th>الجرعة</th>
+                  <th>التوقيت</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${supplementsConfig.map(item => `
+                  <tr>
+                    <td><input type="checkbox" data-supp="${item.key}" ${todaySupps[item.key] ? 'checked' : ''}></td>
+                    <td><strong>${item.name}</strong></td>
+                    <td>${item.dose}</td>
+                    <td>${item.time}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div class="small-note">مهم: الجرعات عامة وليست وصفة طبية. استخدمها فقط إذا كانت مناسبة لك ومسموح بها طبيًا.</div>
+          </div>
+
+          <div class="card">
+            <h2>قواعد الـ Cheat Meal</h2>
+            <ul class="rules">
+              <li>مرة واحدة فقط أسبوعيًا بحد أقصى.</li>
+              <li>تكون وجبة واحدة وليس يومًا كاملًا مفتوحًا.</li>
+              <li>الأفضل أن تكون بعد تمرين قوي أو في يوم الجمعة/السبت.</li>
+              <li>لا تتحول إلى Binges أو حلويات متعددة في نفس اليوم.</li>
+              <li>ارجع مباشرة للنظام في الوجبة التالية بدون تعويض قاسٍ.</li>
+              <li>حافظ على الماء 3 لتر في يوم الـ Cheat Meal أيضًا.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>روتين اليوم من 6:30 ص إلى 11:00 م</h2>
+          <div class="timeline">
+            <div class="timeline-item"><div class="time">6:30 ص</div><div><strong>استيقاظ</strong><div class="subtle">ماء + تعرّض للضوء الطبيعي 5–10 دقائق.</div></div></div>
+            <div class="timeline-item"><div class="time">7:00 ص</div><div><strong>مشي خفيف / تجهيز اليوم</strong><div class="subtle">تنشيط الجسم وتقليل الخمول الصباحي.</div></div></div>
+            <div class="timeline-item"><div class="time">9:00 ص</div><div><strong>بداية العمل</strong><div class="subtle">شاي/قهوة بدون سكر أو بسكر دايت إذا لزم.</div></div></div>
+            <div class="timeline-item"><div class="time">12:00 م</div><div><strong>الفطار</strong><div class="subtle">بطاطا حلوة + 2 بيض + موزة.</div></div></div>
+            <div class="timeline-item"><div class="time">3:30 م</div><div><strong>السناك</strong><div class="subtle">جبن قريش + خيار + طماطم.</div></div></div>
+            <div class="timeline-item"><div class="time">5:30 م</div><div><strong>الغداء</strong><div class="subtle">حسب اليوم في الخطة الأسبوعية.</div></div></div>
+            <div class="timeline-item"><div class="time">6:30 م</div><div><strong>التمرين / الحركة</strong><div class="subtle">في أيام التمرين: جيم أو مقاومة + مشي. في الراحة: مشي خفيف أو سباحة استشفائية.</div></div></div>
+            <div class="timeline-item"><div class="time">7:30 م</div><div><strong>العشاء</strong><div class="subtle">شوربة خضار أو جزر أو كوسة.</div></div></div>
+            <div class="timeline-item"><div class="time">9:00 م</div><div><strong>تهدئة ليلية</strong><div class="subtle">تقليل الشاشات، ماء، استرخاء خفيف، تجهيز نوم جيد.</div></div></div>
+            <div class="timeline-item"><div class="time">11:00 م</div><div><strong>النوم</strong><div class="subtle">استهدف 7–8 ساعات نوم لدعم نزول الدهون والهرمونات والطاقة.</div></div></div>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-supp]').forEach(box => {
+        box.addEventListener('change', (e) => {
+          if (!state.supplementsByDate[todayKey]) state.supplementsByDate[todayKey] = {};
+          state.supplementsByDate[todayKey][e.target.dataset.supp] = e.target.checked;
+          saveState();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderTabs();
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(state.activeTab).classList.add('active');
+      renderDashboard();
+      renderWeeklyPlan();
+      renderMealPrep();
+      renderProgress();
+      renderRoutine();
+    }
+
+    renderAll();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+          console.warn('Service Worker registration failed:', error);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
